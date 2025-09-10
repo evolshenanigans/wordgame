@@ -1,0 +1,711 @@
+.gameContainer {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #0c0c2e 0%, #1a1a3e 50%, #2d1b69 100%);
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  color: white;
+  box-sizing: border-box;
+}
+
+.gameCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.uiOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.scoreDisplay {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  font-size: 16px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 15px;
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  max-width: 280px;
+}
+
+.timerDisplay {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.timerLabel {
+  font-size: 12px;
+  opacity: 0.8;
+  margin-bottom: 5px;
+}
+
+.timerValue {
+  font-size: 24px;
+  font-weight: bold;
+  color: #64b5f6;
+}
+
+.timerWarning {
+  color: #ff6b6b !important;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.buttonGroup {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.pauseBtn, .profileBtn, .resumeBtn {
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-sizing: border-box;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pauseBtn {
+  background: #2196f3;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+.pauseBtn:hover {
+  background: #1976d2;
+  transform: translateY(-1px);
+}
+
+.pauseBtn.paused {
+  background: #4caf50;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+}
+
+.profileBtn {
+  background: #9c27b0;
+  box-shadow: 0 2px 8px rgba(156, 39, 176, 0.3);
+}
+
+.profileBtn:hover {
+  background: #7b1fa2;
+  transform: translateY(-1px);
+}
+
+.resumeBtn {
+  background: #4caf50;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+  padding: 12px 24px;
+  font-size: 16px;
+}
+
+.resumeBtn:hover {
+  background: #388e3c;
+  transform: translateY(-1px);
+}
+
+.scoreboard {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 14px;
+  backdrop-filter: blur(10px);
+  min-width: 200px;
+  max-width: 220px;
+  pointer-events: auto;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.activeWordsList {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.progressBar {
+  background: rgba(255, 255, 255, 0.2);
+  height: 4px;
+  border-radius: 2px;
+  margin-top: 5px;
+  overflow: hidden;
+}
+
+.progressFill {
+  background: #64b5f6;
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.inputArea {
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.kanjiInput {
+  padding: 15px 20px;
+  font-size: 20px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  outline: none;
+  width: 200px;
+  box-sizing: border-box;
+  user-select: auto;
+}
+
+.kanjiInput::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.kanjiInput:focus {
+  border-color: #64b5f6;
+  box-shadow: 0 0 20px rgba(100, 181, 246, 0.5);
+}
+
+/* Word Introduction */
+.wordIntroduction {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 15;
+  cursor: pointer;
+}
+
+.introContent {
+  background: rgba(30, 30, 80, 0.95);
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  border: 3px solid #64b5f6;
+  backdrop-filter: blur(10px);
+  max-width: 500px;
+  box-shadow: 0 0 30px rgba(100, 181, 246, 0.5);
+  box-sizing: border-box;
+}
+
+.introKanji {
+  font-size: 72px;
+  margin: 20px 0;
+  color: #e3f2fd;
+  text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+}
+
+.introRomanji {
+  font-size: 32px;
+  color: #64b5f6;
+  margin: 15px 0;
+  font-weight: bold;
+}
+
+.introEnglish {
+  font-size: 24px;
+  color: #b39ddb;
+  margin: 15px 0;
+  font-style: italic;
+}
+
+.introInstruction {
+  font-size: 16px;
+  color: #fff;
+  margin-top: 20px;
+  opacity: 0.8;
+}
+
+/* Pause Overlay */
+.pauseOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+}
+
+.gamePausedContent {
+  background: rgba(30, 30, 80, 0.95);
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  border: 3px solid #64b5f6;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 30px rgba(100, 181, 246, 0.5);
+  box-sizing: border-box;
+}
+
+.gamePausedContent h2 {
+  margin-top: 0;
+  color: #e3f2fd;
+  font-size: 32px;
+}
+
+.gamePausedContent p {
+  margin: 15px 0;
+  color: #b39ddb;
+}
+
+.pauseButtons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin: 25px 0;
+}
+
+/* Profile Modal */
+.profileModal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.profileContent {
+  background: rgba(20, 20, 60, 0.98);
+  border-radius: 20px;
+  border: 3px solid #64b5f6;
+  box-shadow: 0 0 40px rgba(100, 181, 246, 0.6);
+  max-width: 900px;
+  max-height: 90vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.profileHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.profileHeader h2 {
+  margin: 0;
+  color: #e3f2fd;
+  font-size: 28px;
+}
+
+.closeBtn {
+  background: none;
+  border: none;
+  color: #ff6b6b;
+  font-size: 32px;
+  cursor: pointer;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+}
+
+.closeBtn:hover {
+  background: rgba(255, 107, 107, 0.2);
+}
+
+.profileStats {
+  padding: 20px 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.statCard {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.statNumber {
+  font-size: 28px;
+  font-weight: bold;
+  color: #64b5f6;
+  margin-bottom: 5px;
+}
+
+.statLabel {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.sessionStatsSection h3 {
+  color: #e3f2fd;
+  margin-bottom: 15px;
+}
+
+.sessionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  font-size: 14px;
+}
+
+.wordsList {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 30px;
+}
+
+.wordsList h3 {
+  color: #e3f2fd;
+  margin-bottom: 15px;
+}
+
+.wordsGrid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 15px;
+  padding-right: 10px;
+}
+
+.wordCard {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.wordHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.wordKanji {
+  font-size: 24px;
+  font-weight: bold;
+  color: #e3f2fd;
+}
+
+.wordRomanji {
+  font-size: 16px;
+  color: #64b5f6;
+}
+
+.wordEnglish {
+  font-size: 14px;
+  color: #b39ddb;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+.wordProgress {
+  margin-top: 10px;
+}
+
+.wordStats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-top: 8px;
+  opacity: 0.8;
+}
+
+/* Round Complete Modal */
+.roundCompleteModal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 25;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.roundCompleteContent {
+  background: rgba(20, 20, 60, 0.98);
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  border: 3px solid #4caf50;
+  box-shadow: 0 0 40px rgba(76, 175, 80, 0.6);
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.roundCompleteContent h2 {
+  margin-top: 0;
+  color: #4caf50;
+  font-size: 36px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.roundStats {
+  margin: 30px 0;
+}
+
+.roundStatsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.newWordsSection, .improvementSection {
+  margin: 25px 0;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+}
+
+.newWordsSection h3, .improvementSection h3 {
+  color: #e3f2fd;
+  margin-bottom: 15px;
+}
+
+.newWordsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.newWordItem {
+  background: rgba(100, 181, 246, 0.2);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #64b5f6;
+}
+
+.newWordKanji {
+  font-size: 18px;
+  font-weight: bold;
+  margin-right: 8px;
+}
+
+.newWordRomanji {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.moreWords {
+  color: #b39ddb;
+  font-style: italic;
+  padding: 8px;
+}
+
+.improvementList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.improvementItem {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(76, 175, 80, 0.2);
+  border-radius: 8px;
+  border: 1px solid #4caf50;
+}
+
+.improvementWord {
+  font-weight: bold;
+}
+
+.improvementAmount {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.totalImprovement {
+  font-size: 18px;
+  font-weight: bold;
+  color: #4caf50;
+  margin-top: 15px;
+  padding: 15px;
+  background: rgba(76, 175, 80, 0.1);
+  border-radius: 10px;
+}
+
+.continueBtn {
+  padding: 15px 30px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  background: #4caf50;
+  color: white;
+  cursor: pointer;
+  margin-top: 25px;
+  transition: all 0.3s;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-sizing: border-box;
+}
+
+.continueBtn:hover {
+  background: #388e3c;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .scoreDisplay {
+    font-size: 14px;
+    top: 10px;
+    left: 10px;
+    max-width: 220px;
+    padding: 12px;
+  }
+  
+  .timerValue {
+    font-size: 20px;
+  }
+  
+  .scoreboard {
+    top: 10px;
+    right: 10px;
+    min-width: 160px;
+    max-width: 180px;
+    font-size: 12px;
+    padding: 12px;
+  }
+  
+  .kanjiInput {
+    width: 180px;
+    font-size: 18px;
+    padding: 12px 16px;
+  }
+  
+  .buttonGroup {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .pauseBtn, .profileBtn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  
+  .profileContent {
+    margin: 10px;
+    max-height: 95vh;
+  }
+  
+  .wordsGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .roundStatsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .improvementList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .scoreDisplay {
+    font-size: 12px;
+    max-width: 180px;
+    padding: 10px;
+  }
+  
+  .timerValue {
+    font-size: 18px;
+  }
+  
+  .scoreboard {
+    min-width: 140px;
+    max-width: 150px;
+    font-size: 11px;
+    padding: 10px;
+  }
+  
+  .kanjiInput {
+    width: 160px;
+    font-size: 16px;
+  }
+  
+  .introKanji {
+    font-size: 48px;
+  }
+  
+  .introRomanji {
+    font-size: 24px;
+  }
+  
+  .introEnglish {
+    font-size: 18px;
+  }
+  
+  .pauseButtons {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

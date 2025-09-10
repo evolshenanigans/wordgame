@@ -1,0 +1,63 @@
+import { Word } from '../types/game';
+
+export const wordDatabase: Word[] = [
+  { kanji: '私', romanji: 'watashi', english: 'I, me' },
+  { kanji: '人', romanji: 'hito', english: 'person' },
+  { kanji: '日', romanji: 'hi', english: 'day, sun' },
+  { kanji: '時', romanji: 'toki', english: 'time' },
+  { kanji: '年', romanji: 'toshi', english: 'year' },
+  { kanji: '月', romanji: 'tsuki', english: 'month, moon' },
+  { kanji: '水', romanji: 'mizu', english: 'water' },
+  { kanji: '火', romanji: 'hi', english: 'fire' },
+  { kanji: '木', romanji: 'ki', english: 'tree, wood' },
+  { kanji: '金', romanji: 'kin', english: 'gold, money' },
+  { kanji: '土', romanji: 'tsuchi', english: 'earth, soil' },
+  { kanji: '手', romanji: 'te', english: 'hand' },
+  { kanji: '足', romanji: 'ashi', english: 'foot, leg' },
+  { kanji: '目', romanji: 'me', english: 'eye' },
+  { kanji: '口', romanji: 'kuchi', english: 'mouth' },
+  { kanji: '心', romanji: 'kokoro', english: 'heart, mind' },
+  { kanji: '愛', romanji: 'ai', english: 'love' },
+  { kanji: '友', romanji: 'tomo', english: 'friend' },
+  { kanji: '家', romanji: 'ie', english: 'house, home' },
+  { kanji: '学', romanji: 'gaku', english: 'study, learning' },
+  { kanji: '生', romanji: 'sei', english: 'life, birth' },
+  { kanji: '死', romanji: 'shi', english: 'death' },
+  { kanji: '食', romanji: 'shoku', english: 'food, eat' },
+  { kanji: '飲', romanji: 'nomu', english: 'drink' },
+  { kanji: '見', romanji: 'miru', english: 'see, look' },
+  { kanji: '行', romanji: 'iku', english: 'go' },
+  { kanji: '来', romanji: 'kuru', english: 'come' },
+  { kanji: '聞', romanji: 'kiku', english: 'hear, listen' },
+  { kanji: '話', romanji: 'hanasu', english: 'speak, talk' },
+  { kanji: '読', romanji: 'yomu', english: 'read' },
+  { kanji: '書', romanji: 'kaku', english: 'write' },
+  { kanji: '作', romanji: 'tsukuru', english: 'make, create' },
+  { kanji: '買', romanji: 'kau', english: 'buy' },
+  { kanji: '売', romanji: 'uru', english: 'sell' },
+  { kanji: '思', romanji: 'omou', english: 'think' },
+  { kanji: '知', romanji: 'shiru', english: 'know' },
+  { kanji: '分', romanji: 'wakaru', english: 'understand' },
+  { kanji: '新', romanji: 'atarashii', english: 'new' },
+  { kanji: '古', romanji: 'furui', english: 'old' },
+  { kanji: '大', romanji: 'ookii', english: 'big, large' },
+  { kanji: '小', romanji: 'chiisai', english: 'small' },
+  { kanji: '高', romanji: 'takai', english: 'high, expensive' },
+  { kanji: '安', romanji: 'yasui', english: 'cheap, safe' },
+  { kanji: '良', romanji: 'yoi', english: 'good' },
+  { kanji: '悪', romanji: 'warui', english: 'bad' },
+  { kanji: '美', romanji: 'utsukushii', english: 'beautiful' },
+  { kanji: '元', romanji: 'genki', english: 'healthy, energetic' },
+  { kanji: '今', romanji: 'ima', english: 'now' },
+  { kanji: '前', romanji: 'mae', english: 'before, front' },
+  { kanji: '後', romanji: 'ato', english: 'after, behind' },
+];
+
+// Generate additional sample words for testing
+for (let i = 50; i < 200; i++) {
+  wordDatabase.push({
+    kanji: `漢${i}`,
+    romanji: `kanji${i}`,
+    english: `word ${i}`
+  });
+}
