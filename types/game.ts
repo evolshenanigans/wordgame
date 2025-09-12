@@ -1,7 +1,7 @@
 export interface Word {
-  kanji: string;
-  romanji: string;
-  english: string;
+  primary: string;    // kanji, chinese characters, or spanish words
+  input: string;      // romanji, pinyin, or english
+  english: string;    // always english translation
 }
 
 export interface FallingWord {
@@ -21,13 +21,26 @@ export interface Firework {
   decay: number;
 }
 
-export interface WordMasteryRecord {
-  word: Word;
-  mastery: number;
-  lastUpdated: number;
-  timesCorrect: number;
-  timesWrong: number;
-  firstLearned: number;
+export type Language = 'japanese' | 'chinese' | 'spanish';
+
+export interface LanguageConfig {
+  name: string;
+  displayLabel: string;
+  primaryLabel: string;   // "Kanji", "Chinese", "Spanish"
+  inputLabel: string;     // "Romanji", "Pinyin", "English"
+  placeholder: string;    // "Type romanji here...", etc.
+}
+
+export interface LanguageProgress {
+  wordMastery: Record<string, number>;
+  totalScore: number;
+  currentWordIndex: number;
+  wordHistory: Record<string, {
+    timesCorrect: number;
+    timesWrong: number;
+    lastUpdated: number;
+    firstLearned: number;
+  }>;
 }
 
 export interface SessionStats {
@@ -36,14 +49,16 @@ export interface SessionStats {
   sessionCorrect: number;
   sessionWrong: number;
   totalSessionScore: number;
-  wordsLearnedThisSession: string[]; // keys of words learned this session
+  wordsLearnedThisSession: string[];
   wordsImprovedThisSession: Record<string, { before: number; after: number }>;
 }
 
 export interface GameState {
-  wordMastery: Record<string, number>;
-  totalScore: number;
-  currentWordIndex: number;
+  // Current language and progress
+  currentLanguage: Language | null;
+  languageProgress: Record<Language, LanguageProgress>;
+  
+  // Current round state
   roundCorrect: number;
   roundWrong: number;
   roundScore: number;
@@ -58,18 +73,13 @@ export interface GameState {
   
   // Round timing
   roundStartTime: number;
-  roundDuration: number; // 5 minutes = 300000ms
+  roundDuration: number;
   isRoundComplete: boolean;
+  totalPausedTime: number;
+  pauseStartTime: number | null;
   
   // Session tracking
   sessionStats: SessionStats;
   showProfile: boolean;
-  
-  // Word history for detailed stats
-  wordHistory: Record<string, {
-    timesCorrect: number;
-    timesWrong: number;
-    lastUpdated: number;
-    firstLearned: number;
-  }>;
+  showLanguageSelection: boolean;
 }

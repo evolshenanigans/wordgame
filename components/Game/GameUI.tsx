@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { GameState } from '../../types/game';
+import { languageConfigs } from '../../data/languageDatabases';
 import styles from '../../styles/Game.module.css';
 
 interface GameUIProps {
@@ -11,7 +12,6 @@ interface GameUIProps {
   inputRef: React.RefObject<HTMLInputElement | null>;
   onInputSubmit: (input: string) => boolean;
   remainingTime: number;
-  formatTime: (ms: number) => string;
 }
 
 const GameUI: React.FC<GameUIProps> = ({ 
@@ -20,17 +20,68 @@ const GameUI: React.FC<GameUIProps> = ({
   onProfile,
   inputRef, 
   onInputSubmit, 
-  remainingTime,
-  formatTime 
+  remainingTime
 }) => {
-  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const [isComposing, setIsComposing] = useState(false);
+  const [lastInput, setLastInput] = useState('');
+
+  const formatTime = (milliseconds: number) => {
+    const totalSeconds = Math.floor(milliseconds / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  };
+
+  // Handle composition events for international keyboards
+  const handleCompositionStart = () => {
+    setIsComposing(true);
+  };
+
+  const handleCompositionEnd = () => {
+    setIsComposing(false);
+  };
+
+  // Handle key events
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Don't process during IME composition
+    if (isComposing) return;
+    
     if (e.key === 'Enter') {
-      const input = e.currentTarget.value;
-      onInputSubmit(input);
+      e.preventDefault();
+      
+      const inputElement = e.currentTarget;
+      const inputValue = inputElement.value.trim();
+      
+      if (inputValue) {
+        console.log('Submitting input:', inputValue);
+        setLastInput(inputValue); // Track what user actually typed
+        
+        try {
+          const success = onInputSubmit(inputValue);
+          
+          // Always clear the input after submission
+          inputElement.value = '';
+          
+          // Show feedback for Chinese mode
+          if (gameState.currentLanguage === 'chinese' && success) {
+            console.log('✅ Correct! You typed:', inputValue);
+          }
+          
+          // Refocus the input
+          setTimeout(() => {
+            inputElement.focus();
+          }, 10);
+          
+        } catch (error) {
+          console.error('Error processing input:', error);
+          inputElement.value = '';
+        }
+      }
     }
   };
 
-  const handleInputFocus = () => {
+  // Handle focus restoration
+  const handleBlur = () => {
     if (gameState.isPaused && gameState.currentIntroduction && inputRef.current) {
       setTimeout(() => {
         inputRef.current?.focus();
@@ -38,18 +89,48 @@ const GameUI: React.FC<GameUIProps> = ({
     }
   };
 
+  const currentLanguageConfig = gameState.currentLanguage ? 
+    languageConfigs[gameState.currentLanguage] : null;
+  
+  const currentProgress = gameState.currentLanguage ? 
+    gameState.languageProgress[gameState.currentLanguage] : null;
+
+  // Show instructions for Chinese mode
+  const getInstructions = () => {
+    if (gameState.currentLanguage === 'chinese') {
+      return (
+        <div style={{ 
+          fontSize: 12, 
+          color: '#ccc', 
+          marginTop: 4,
+          textAlign: 'center',
+          lineHeight: 1.3
+        }}>
+          Type pinyin (e.g. "zhongguo") and press Enter<br/>
+          Chinese IME conversion is welcome!
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className={styles.uiOverlay}>
       {/* Score Display with Timer */}
       <div className={styles.scoreDisplay}>
+        {currentLanguageConfig && (
+          <div className={styles.languageIndicator}>
+            {currentLanguageConfig.displayLabel}
+          </div>
+        )}
         <div className={styles.timerDisplay}>
           <div className={styles.timerLabel}>Round Time</div>
           <div className={`${styles.timerValue} ${remainingTime < 60000 ? styles.timerWarning : ''}`}>
             {formatTime(remainingTime)}
           </div>
         </div>
-        <div>Total Score: {gameState.totalScore.toLocaleString()}</div>
-        <div>Words Learned: {Object.keys(gameState.wordMastery).length}/2000</div>
+        <div>Total Score: {currentProgress?.totalScore.toLocaleString() || 0}</div>
+        <div>Words Learned: {Object.keys(currentProgress?.wordMastery || {}).length}/2000</div>
         <div className={styles.buttonGroup}>
           <button 
             className={`${styles.pauseBtn} ${gameState.isManuallyPaused ? styles.paused : ''}`}
@@ -77,11 +158,11 @@ const GameUI: React.FC<GameUIProps> = ({
         <div style={{ marginTop: 10 }}><strong>Active Words</strong></div>
         <div className={styles.activeWordsList}>
           {gameState.activeWords.map((word, index) => {
-            const key = `${word.kanji}-${word.romanji}`;
-            const mastery = gameState.wordMastery[key] || 0;
+            const key = `${word.primary}-${word.input}`;
+            const mastery = currentProgress?.wordMastery[key] || 0;
             return (
               <div key={index} style={{ fontSize: 12, marginTop: 5 }}>
-                {word.kanji} ({word.romanji})
+                {word.primary} ({word.input})
                 <div className={styles.progressBar}>
                   <div 
                     className={styles.progressFill} 
@@ -100,11 +181,17 @@ const GameUI: React.FC<GameUIProps> = ({
           ref={inputRef}
           type="text"
           className={styles.kanjiInput}
-          placeholder="Type romanji here..."
-          onKeyPress={handleKeyPress}
-          onBlur={handleInputFocus}
+          placeholder={currentLanguageConfig?.placeholder || "Type here..."}
+          onKeyDown={handleKeyDown}
+          onCompositionStart={handleCompositionStart}
+          onCompositionEnd={handleCompositionEnd}
+          onBlur={handleBlur}
           autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
         />
+        {getInstructions()}
       </div>
     </div>
   );

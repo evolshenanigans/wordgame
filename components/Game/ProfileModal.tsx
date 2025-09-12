@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { GameState, Word } from '../../types/game';
-import { wordDatabase } from '../../data/wordDatabase';
+import { GameState } from '../../types/game';
+import { languageConfigs, getWordDatabase } from '../../data/languageDatabases';
 import styles from '../../styles/Game.module.css';
 
 interface ProfileModalProps {
@@ -11,14 +11,20 @@ interface ProfileModalProps {
 }
 
 const ProfileModal: React.FC<ProfileModalProps> = ({ gameState, onClose }) => {
+  if (!gameState.currentLanguage) return null;
+
+  const currentLanguageConfig = languageConfigs[gameState.currentLanguage];
+  const currentProgress = gameState.languageProgress[gameState.currentLanguage];
+  const wordDatabase = getWordDatabase(gameState.currentLanguage);
+
   // Get all learned words with their mastery levels
-  const learnedWords = Object.entries(gameState.wordMastery)
+  const learnedWords = Object.entries(currentProgress.wordMastery)
     .map(([key, mastery]) => {
-      const [kanji, romanji] = key.split('-');
-      const word = wordDatabase.find(w => w.kanji === kanji && w.romanji === romanji);
+      const [primary, input] = key.split('-');
+      const word = wordDatabase.find(w => w.primary === primary && w.input === input);
       if (!word) return null;
       
-      const history = gameState.wordHistory[key];
+      const history = currentProgress.wordHistory[key];
       return {
         word,
         mastery,
@@ -27,7 +33,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ gameState, onClose }) => {
       };
     })
     .filter(Boolean)
-    .sort((a, b) => b!.mastery - a!.mastery); // Sort by mastery descending
+    .sort((a, b) => b!.mastery - a!.mastery);
 
   const sessionTime = Date.now() - gameState.sessionStats.sessionStartTime;
   const sessionHours = Math.floor(sessionTime / 3600000);
@@ -43,7 +49,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ gameState, onClose }) => {
     <div className={styles.profileModal}>
       <div className={styles.profileContent}>
         <div className={styles.profileHeader}>
-          <h2>Learning Profile</h2>
+          <h2>{currentLanguageConfig.displayLabel} Profile</h2>
           <button className={styles.closeBtn} onClick={onClose}>×</button>
         </div>
         
@@ -62,7 +68,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ gameState, onClose }) => {
               <div className={styles.statLabel}>Learning</div>
             </div>
             <div className={styles.statCard}>
-              <div className={styles.statNumber}>{gameState.totalScore.toLocaleString()}</div>
+              <div className={styles.statNumber}>{currentProgress.totalScore.toLocaleString()}</div>
               <div className={styles.statLabel}>Total Score</div>
             </div>
           </div>
@@ -92,8 +98,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({ gameState, onClose }) => {
               return (
                 <div key={index} className={styles.wordCard}>
                   <div className={styles.wordHeader}>
-                    <span className={styles.wordKanji}>{item.word.kanji}</span>
-                    <span className={styles.wordRomanji}>{item.word.romanji}</span>
+                    <span className={styles.wordPrimary}>{item.word.primary}</span>
+                    <span className={styles.wordInput}>{item.word.input}</span>
                   </div>
                   <div className={styles.wordEnglish}>{item.word.english}</div>
                   <div className={styles.wordProgress}>
